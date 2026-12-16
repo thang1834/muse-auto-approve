@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="appName">Auto Approve for Muse</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <main class="popup-main">
+    <section class="card stack" aria-labelledby="popup-title">
+      <div class="header-row">
+        <h1 id="popup-title" data-i18n="appName">Auto Approve for Muse</h1>
+        <label class="switch">
+          <input type="checkbox" id="enabled-toggle" data-i18n-aria-label="toggleLabel">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+      </div>
+      <p class="status-line" id="status-line"></p>
+      <div class="segmented" role="group" data-i18n-aria-label="modeLabel">
+        <button type="button" id="mode-trusted" data-mode="trusted" data-i18n="modeTrusted">Trusted only</button>
+        <button type="button" id="mode-all" data-mode="all" data-i18n="modeAll">Allow everything</button>
+      </div>
+    </section>
+
+    <section class="card stack" aria-labelledby="waiting-title">
+      <div class="row">
+        <h2 id="waiting-title" data-i18n="waitingTitle">Waiting for you</h2>
+        <span class="badge waiting" id="waiting-count" hidden></span>
+      </div>
+      <p class="muted small" id="waiting-empty" data-i18n="waitingEmpty">Nothing is waiting for a decision.</p>
+      <ul class="item-list" id="waiting-list"></ul>
+    </section>
+
+    <section class="card stack" aria-labelledby="recent-title">
+      <div class="row">
+        <h2 id="recent-title" data-i18n="recentTitle">Recent activity</h2>
+        <button type="button" class="btn link" id="clear-log" data-i18n="clearLog">Clear activity</button>
+      </div>
+      <p class="muted small" id="recent-empty" data-i18n="recentEmpty">No activity yet.</p>
+      <ul class="item-list" id="recent-list"></ul>
+      <button type="button" class="btn primary block" id="open-settings" data-i18n="settings">Settings</button>
+    </section>
+  </main>
+
+  <script src="../src/rules.js"></script>
+  <script src="../src/i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="optionsTitle">Auto Approve settings</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <main class="page">
+    <h1 data-i18n="optionsTitle">Auto Approve settings</h1>
+    <nav class="top-nav" aria-label="Settings sections">
+      <a href="#general" data-i18n="navGeneral">General</a>
+      <a href="#sites" data-i18n="navSites">Trusted sites</a>
+      <a href="#actions" data-i18n="navActions">Trusted actions</a>
+      <a href="#chats" data-i18n="navChats">Trusted chats</a>
+      <a href="#activity" data-i18n="navActivity">Activity</a>
+      <a href="#backup" data-i18n="navBackup">Backup</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+    </nav>
+
+    <section class="card section stack" id="general" aria-labelledby="general-title">
+      <h2 id="general-title" data-i18n="generalTitle">General</h2>
+      <p class="muted" data-i18n="generalIntro"></p>
+
+      <label class="check-row">
+        <input type="checkbox" id="opt-enabled">
+        <span class="check-text">
+          <span class="check-title" data-i18n="enabledLabel">Auto approve</span>
+          <span class="muted small" data-i18n="enabledDesc"></span>
+        </span>
+      </label>
+
+      <hr class="divider">
+      <p class="field-label" data-i18n="modeLabel">What to allow</p>
+      <label class="check-row">
+        <input type="radio" name="mode" value="trusted" id="opt-mode-trusted">
+        <span class="check-text">
+          <span class="check-title"><span data-i18n="modeTrusted">Trusted only</span> <span class="badge" data-i18n="recommended">Recommended</span></span>
+          <span class="muted small" data-i18n="modeTrustedDesc"></span>
+        </span>
+      </label>
+      <label class="check-row">
+        <input type="radio" name="mode" value="all" id="opt-mode-all">
+        <span class="check-text">
+          <span class="check-title" data-i18n="modeAll">Allow everything</span>
+          <span class="muted small" data-i18n="modeAllDesc"></span>
+        </span>
+      </label>
+
+      <hr class="divider">
+      <label class="check-row">
+        <input type="checkbox" id="opt-prefer-always">
+        <span class="check-text">
+          <span class="check-title" data-i18n="preferAlwaysLabel"></span>
+          <span class="muted small" data-i18n="preferAlwaysDesc"></span>
+        </span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="opt-include-actions">
+        <span class="check-text">
+          <span class="check-title" data-i18n="includeActionsLabel"></span>
+          <span class="muted small" data-i18n="includeActionsDesc"></span>
+        </span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="opt-open-background">
+        <span class="check-text">
+          <span class="check-title" data-i18n="openBackgroundLabel"></span>
+          <span class="muted small" data-i18n="openBackgroundDesc"></span>
+        </span>
+      </label>
+
+      <hr class="divider">
+      <div class="field">
+        <label for="opt-language" data-i18n="languageLabel">Interface language</label>
+        <select class="text-input" id="opt-language">
+          <option value="auto" data-i18n="languageAuto">Browser default</option>
+          <option value="en" data-i18n="languageEn">English</option>
+          <option value="vi" data-i18n="languageVi">Tiếng Việt</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card section stack" id="sites" aria-labelledby="sites-title">
+      <h2 id="sites-title" data-i18n="sitesTitle">Trusted sites</h2>
+      <p class="muted" data-i18n="sitesIntro"></p>
+      <p class="muted small" id="sites-empty" data-i18n="sitesEmpty">No trusted sites yet.</p>
+      <ul class="item-list" id="sites-list"></ul>
+      <form class="add-form" id="add-site-form">
+        <p class="field-label" data-i18n="addSite">Add site</p>
+        <div class="add-row">
+          <input class="text-input" type="text" id="new-site-host" data-i18n-placeholder="hostPlaceholder" autocomplete="off" spellcheck="false">
+          <button class="btn primary" type="submit" data-i18n="add">Add</button>
+        </div>
+        <label class="inline-check">
+          <input type="checkbox" id="new-site-subdomains">
+          <span data-i18n="includeSubdomains">Include subdomains</span>
+        </label>
+        <p class="error-text" id="add-site-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="card section stack" id="actions" aria-labelledby="actions-title">
+      <h2 id="actions-title" data-i18n="actionsTitle">Trusted actions</h2>
+      <p class="muted" data-i18n="actionsIntro"></p>
+      <p class="muted small" id="actions-empty" data-i18n="actionsEmpty">No trusted actions yet.</p>
+      <ul class="item-list" id="actions-list"></ul>
+    </section>
+
+    <section class="card section stack" id="chats" aria-labelledby="chats-title">
+      <h2 id="chats-title" data-i18n="chatsTitle">Trusted chats</h2>
+      <p class="muted" data-i18n="chatsIntro"></p>
+      <p class="warning" data-i18n="chatWarning"></p>
+      <p class="muted small" id="chats-empty" data-i18n="chatsEmpty">No trusted chats yet.</p>
+      <ul class="item-list" id="chats-list"></ul>
+      <form class="add-form" id="add-chat-form">
+        <p class="field-label" data-i18n="addChat">Add chat</p>
+        <div class="add-row">
+          <input class="text-input" type="text" id="new-chat-name" data-i18n-placeholder="chatNamePlaceholder" autocomplete="off">
+          <button class="btn primary" type="submit" data-i18n="add">Add</button>
+        </div>
+      </form>
+      <div class="stack" id="quick-add-box" hidden>
+        <p class="muted small" data-i18n="quickAdd">Add from your Muse chats:</p>
+        <div class="chips" id="quick-add-chips"></div>
+      </div>
+    </section>
+
+    <section class="card section stack" id="activity" aria-labelledby="activity-title">
+      <div class="row">
+        <h2 id="activity-title" data-i18n="activityTitle">Activity</h2>
+        <button type="button" class="btn danger" id="clear-log" data-i18n="clearLog">Clear activity</button>
+      </div>
+      <p class="muted" data-i18n="activityIntro"></p>
+      <p class="muted small" id="log-empty" data-i18n="logEmpty">Nothing here yet.</p>
+      <div class="table-wrap" id="log-table-wrap" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colTime">Time</th>
+              <th data-i18n="colItem">Site or action</th>
+              <th data-i18n="colChat">Chat</th>
+              <th data-i18n="colResult">Result</th>
+            </tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section stack" id="backup" aria-labelledby="backup-title">
+      <h2 id="backup-title" data-i18n="backupTitle">Backup</h2>
+      <p class="muted" data-i18n="backupIntro"></p>
+      <div class="button-row">
+        <button type="button" class="btn" id="export-settings" data-i18n="exportSettings">Export settings</button>
+        <button type="button" class="btn" id="import-settings" data-i18n="importSettings">Import settings</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+      <p class="success-text" id="backup-message" role="status"></p>
+    </section>
+
+    <section class="card section stack" id="about" aria-labelledby="about-title">
+      <h2 id="about-title" data-i18n="aboutTitle">About</h2>
+      <p class="muted" data-i18n="aboutText"></p>
+      <p class="muted" data-i18n="privacyText"></p>
+      <p><a href="https://github.com/thang1834/muse-auto-approve" target="_blank" rel="noreferrer" data-i18n="sourceCode">Source code on GitHub</a></p>
+    </section>
+  </main>
+
+  <script src="../src/rules.js"></script>
+  <script src="../src/i18n.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="welcomeTitle">Welcome to Auto Approve for Muse</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <main class="page welcome-page">
+    <section class="card stack">
+      <h1 data-i18n="welcomeTitle">Welcome to Auto Approve for Muse</h1>
+      <p class="muted" data-i18n="welcomeIntro"></p>
+      <h2 data-i18n="welcomeQuestion">How should it work?</h2>
+
+      <div class="mode-cards">
+        <button type="button" class="mode-card" id="mode-trusted" aria-pressed="true">
+          <span class="mode-name"><span data-i18n="modeTrusted">Trusted only</span> <span class="badge" data-i18n="recommended">Recommended</span></span>
+          <span class="muted" data-i18n="welcomeTrustedDesc"></span>
+        </button>
+        <button type="button" class="mode-card" id="mode-all" aria-pressed="false">
+          <span class="mode-name" data-i18n="modeAll">Allow everything</span>
+          <span class="muted" data-i18n="welcomeAllDesc"></span>
+        </button>
+      </div>
+
+      <button type="button" class="btn primary" id="start" data-i18n="start">Get started</button>
+      <p class="muted small" data-i18n="welcomeNote"></p>
+    </section>
+  </main>
+
+  <script src="../src/rules.js"></script>
+  <script src="../src/i18n.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>
