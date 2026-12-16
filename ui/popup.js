@@ -126,15 +126,19 @@
 
     if (expanded) {
       const box = makeElement('div', 'scope-box');
-      box.append(makeElement('p', 'muted small', t('allowFromNow')));
-      if (item.host) {
+      // Purchase cards are never trusted long-term: the popup only offers
+      // the one-time choice the user clicks themselves, plus dismiss.
+      if (!item.purchase) box.append(makeElement('p', 'muted small', t('allowFromNow')));
+      if (item.purchase) {
+        // fall through to the once + dismiss buttons below
+      } else if (item.host) {
         box.append(scopeButton(item, 'site', 'scopeSite', true));
         if (item.chat) box.append(scopeButton(item, 'site-chat', 'scopeSiteChat', false));
       } else {
         box.append(scopeButton(item, 'action', 'scopeAction', true));
         if (item.chat) box.append(scopeButton(item, 'action-chat', 'scopeActionChat', false));
       }
-      if (item.chat) {
+      if (!item.purchase && item.chat) {
         box.append(scopeButton(item, 'chat', 'scopeChat', false));
         box.append(makeElement('p', 'warning', t('scopeChatWarning')));
       }

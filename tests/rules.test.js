@@ -200,3 +200,20 @@ test('mergePending deduplicates, hides dismissed, newest first', () => {
   assert.deepEqual(merged.map((i) => i.key), ['b', 'a']);
   assert.equal(merged[1].at, 5);
 });
+
+test('a one-time choice only ever clicks the once button', () => {
+  const choice = { always: 'A', once: 'B', fromData: true, state: 'clean' };
+  assert.equal(R.clickTarget(choice, true, true), 'B');
+  assert.equal(R.clickTarget({ ...choice, once: null }, true, true), null);
+  assert.equal(R.clickTarget(choice, true, false), 'A');
+});
+
+test('label fallback never picks a deny-labelled button', () => {
+  assert.equal(R.chooseButtons([{ el: 'X', text: 'Deny', primary: true }], ''), null);
+  assert.equal(R.chooseButtons([{ el: 'X', text: 'Không cho phép', primary: true }], ''), null);
+  const mixed = R.chooseButtons([
+    { el: 'X', text: 'Từ chối', primary: true },
+    { el: 'B', text: 'Cho phép lần này' },
+  ], '');
+  assert.equal(mixed.once, 'B');
+});

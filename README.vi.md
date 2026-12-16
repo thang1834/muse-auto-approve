@@ -10,7 +10,7 @@ Khi thẻ có lựa chọn "Luôn cho phép" chỉ áp dụng cho một site, ti
 >
 > **Cảnh báo:** tự động duyệt là bỏ qua bước kiểm tra của con người đứng giữa trợ lý và các website, tin nhắn, bài đăng mà nó muốn chạm tới. Chỉ bật khi bạn thoải mái với đánh đổi đó, và giữ luật tin cậy càng hẹp càng tốt.
 
-Phiên bản hiện tại: **1.0.0**. Mã nguồn: https://github.com/thang1834/muse-auto-approve
+Phiên bản hiện tại: **1.0.1**. Mã nguồn: https://github.com/thang1834/muse-auto-approve
 
 ## Cài đặt
 

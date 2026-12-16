@@ -10,7 +10,7 @@ When a card offers an "Always allow" option that covers a single site, the exten
 >
 > **Warning:** auto-approving skips the human check that stands between the assistant and the websites, messages, and posts it wants to touch. Only enable it if you are comfortable with that trade-off, and keep your trust rules as narrow as you can.
 
-Current version: **1.0.0**. Source code: https://github.com/thang1834/muse-auto-approve
+Current version: **1.0.1**. Source code: https://github.com/thang1834/muse-auto-approve
 
 ## Install
 

@@ -229,7 +229,7 @@
 
       const onceOnly = state.allowOnce.includes(card.key);
       const choice = choiceOf(element);
-      const target = R.clickTarget(choice, state.settings.preferAlways);
+      const target = R.clickTarget(choice, state.settings.preferAlways, onceOnly);
       const inBackground = Boolean(element.closest(BACKGROUND));
       const mayClick = Boolean(target) && !inBackground &&
         R.canAutoApprove(state.settings, card, onceOnly);
@@ -256,6 +256,7 @@
       waiting.push({
         key: card.key, host: card.host, action: card.action, policy: card.policy,
         site: card.site, chat: card.chat, title: card.title,
+        purchase: R.isPurchaseCard(card),
         at: state.waitingSince.get(card.key),
       });
     }

@@ -216,6 +216,8 @@ const ApproveRules = (() => {
         const role = optionRole(candidate);
         if (!always && role === 'always' && state === 'clean') always = candidate.el;
         else if (!once && role === 'once') once = candidate.el;
+      } else if (DENY_LABEL.test(candidate.text)) {
+        continue;
       } else if (!always && ALWAYS_LABEL.test(candidate.text)) {
         always = candidate.el;
       } else if (!once && (ONCE_LABEL.test(candidate.text) || candidate.primary)) {
@@ -227,8 +229,11 @@ const ApproveRules = (() => {
   }
 
   // Once structured data was read, "once" never falls back to an always button.
-  function clickTarget(choice, preferAlways) {
+  // A one-time choice the user just made may only click the once button:
+  // "just this once" must never grant a lasting allowance.
+  function clickTarget(choice, preferAlways, onceOnly) {
     if (!choice) return null;
+    if (onceOnly) return choice.once;
     if (preferAlways) return choice.always || choice.once;
     return choice.once || (choice.fromData ? null : choice.always);
   }
