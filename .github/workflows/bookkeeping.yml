@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: bookkeeping-${{ github.ref }}
@@ -29,5 +29,6 @@ jobs:
       - name: Bookkeeping issue #1/#2, PR, CI gate, merge
         env:
           GH_TOKEN: ${{ secrets.TU_DONG_HOA_PAT }}
+          FALLBACK_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: python scripts/bookkeeping.py

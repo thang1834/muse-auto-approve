@@ -114,16 +114,30 @@ def sync_docs(issues):
     return changed
 
 
-def git_push(message, paths):
+def git_push(message, paths, token=None):
     run(["git", "config", "user.name", "github-actions[bot]"])
     run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"])
     run(["git", "add"] + paths)
     if run(["git", "diff", "--cached", "--quiet"], check=False).returncode == 0:
         return False
     run(["git", "commit", "-m", message])
-    url = f"https://x-access-token:{TOKEN}@github.com/{REPO}.git"
+    url = f"https://x-access-token:{token or TOKEN}@github.com/{REPO}.git"
     run(["git", "push", url, f"HEAD:{BRANCH}"])
     return True
+
+
+def write_receipt(receipt):
+    os.makedirs(os.path.dirname(RECEIPT), exist_ok=True)
+    with open(RECEIPT, "w", encoding="utf-8") as f:
+        json.dump(receipt, f, ensure_ascii=False, indent=2)
+    # Receipt goes on the branch with [skip ci] to avoid loops. Prefer the
+    # workflow GITHUB_TOKEN so the receipt lands even if the PAT is broken.
+    fallback = os.environ.get("FALLBACK_TOKEN", "")
+    try:
+        git_push("docs: receipt bookkeeping 20/12/2026 [skip ci]", [RECEIPT],
+                 token=fallback or None)
+    except SystemExit:
+        print("receipt push bị từ chối (có thể bản sao song song đã đẩy) — bỏ qua")
 
 
 def comment_once(iss, marker, body):
@@ -252,17 +266,22 @@ Bookkeeping 20/12/2026 đã gộp: PR {pr_final['url']} (CI `test` xanh trên he
         "ci": ci,
         "board_18": "chưa sync trong workflow này (PAT không có quyền Projects); nợ sync qua trình duyệt",
     }
-    os.makedirs(os.path.dirname(RECEIPT), exist_ok=True)
-    with open(RECEIPT, "w", encoding="utf-8") as f:
-        json.dump(receipt, f, ensure_ascii=False, indent=2)
-    # Receipt goes on the branch only (after merge), [skip ci] avoids loops.
-    # If a queued twin run already pushed it, the push is rejected; that is fine.
-    try:
-        git_push("docs: receipt bookkeeping 20/12/2026 [skip ci]", [RECEIPT])
-    except SystemExit:
-        print("receipt push bị từ chối (có thể bản sao song song đã đẩy) — bỏ qua")
+    receipt["status"] = "merged"
+    write_receipt(receipt)
     print(json.dumps(receipt, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException as exc:  # always leave an auditable receipt
+        import traceback
+        err = {"time_vn": now_vn(), "branch": BRANCH, "status": "error",
+               "error": str(exc), "traceback": traceback.format_exc()[-3000:],
+               "pat_present": bool(TOKEN)}
+        print(json.dumps(err, ensure_ascii=False, indent=2), file=sys.stderr)
+        try:
+            write_receipt(err)
+        except BaseException as receipt_exc:
+            print(f"không ghi được receipt lỗi: {receipt_exc}", file=sys.stderr)
+        raise
