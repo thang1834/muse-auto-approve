@@ -151,9 +151,40 @@ def comment_once(iss, marker, body):
     return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
 
 
+def wait_ci(pr_number):
+    """Dispatch CI on the branch and wait for `test` success on the PR head.
+
+    A PR opened with GITHUB_TOKEN does not trigger pull_request workflows,
+    so CI is dispatched explicitly; a push-triggered run on the same head
+    also counts. Only a completed success on the exact head passes.
+    """
+    run(["gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", BRANCH],
+        check=False)
+    deadline = time.time() + 900
+    while time.time() < deadline:
+        pr_now = gh_json(["pr", "view", str(pr_number), "--repo", REPO,
+                          "--json", "number,state,url,headRefOid"])
+        head = pr_now["headRefOid"]
+        data = gh_json(["api", f"repos/{REPO}/commits/{head}/check-runs?per_page=100"])
+        tests = [c for c in data.get("check_runs", []) if c["name"] == "test"]
+        if tests:
+            latest = max(tests, key=lambda c: c["id"])
+            print(f"CI test on {head[:7]}: {latest['status']} {latest.get('conclusion')}")
+            if latest["status"] == "completed":
+                if latest.get("conclusion") != "success":
+                    raise SystemExit(f"CI test không xanh trên head PR {head}: "
+                                     f"{latest.get('conclusion')} {latest.get('html_url')}")
+                return {"head": head, "name": "test", "conclusion": "success",
+                        "url": latest.get("html_url")}
+        else:
+            print(f"CI test on {head[:7]}: chưa xuất hiện, chờ tiếp")
+        time.sleep(15)
+    raise SystemExit("CI test không hoàn thành trong 15 phút trên head PR")
+
+
 def main():
     if not TOKEN:
-        raise SystemExit("TU_DONG_HOA_PAT secret is empty; cannot do bookkeeping via PAT")
+        raise SystemExit("không có token (TU_DONG_HOA_PAT/GITHUB_TOKEN đều trống)")
     if not BRANCH.startswith("claude/bookkeeping-"):
         raise SystemExit(f"refusing to run on branch {BRANCH!r}")
 
@@ -180,7 +211,7 @@ def main():
             "- README/README.vi thêm link CHANGELOG và issue-catalog.\n"
             "- Comment trạng thái thật lên #1/#2; không đóng issue nào, không xoá "
             "branch/file, không deploy/release.\n"
-            "- Board #18 sync qua trình duyệt (PAT không có quyền Projects) — ghi nợ "
+            "- Board #18 sync qua trình duyệt (token workflow không có quyền Projects) — ghi nợ "
             "nếu chưa sync được.\n\n"
             "Liên quan: #1, #2 (không đóng)."
         )
@@ -214,28 +245,21 @@ def main():
 - Bookkeeping: catalog GĐ2/GĐ3 đồng bộ theo tiêu đề issue thật qua PR {pr['url']} (chỉ gộp khi CI xanh). Board #18 sync qua trình duyệt, ghi nợ nếu chưa sync được.
 """)
 
-        # Wait for CI `test` on the exact PR head.
-        deadline = time.time() + 900
-        ci = None
-        while time.time() < deadline:
-            pr_now = gh_json(["pr", "view", str(pr["number"]), "--repo", REPO,
-                              "--json", "number,state,url,headRefOid"])
-            head = pr_now["headRefOid"]
-            data = gh_json(["api", f"repos/{REPO}/commits/{head}/check-runs?per_page=100"])
-            tests = [c for c in data.get("check_runs", []) if c["name"] == "test"]
-            if tests:
-                latest = max(tests, key=lambda c: c["id"])
-                print(f"CI test on {head[:7]}: {latest['status']} {latest.get('conclusion')}")
-                if latest["status"] == "completed":
-                    ci = {"head": head, "name": "test",
-                          "conclusion": latest.get("conclusion"),
-                          "url": latest.get("html_url")}
-                    break
-            else:
-                print(f"CI test on {head[:7]}: chưa xuất hiện, chờ tiếp")
-            time.sleep(15)
-        if not ci or ci["conclusion"] != "success":
-            raise SystemExit(f"CI test không xanh trên head PR: {ci}")
+        # CI gate on the exact PR head, then a ci-green receipt commit,
+        # then CI again on that receipt head before merging.
+        ci = wait_ci(pr["number"])
+        write_receipt({
+            "time_vn": now_vn(), "branch": BRANCH, "status": "ci-green",
+            "issues": {str(n): {"title": issues[n]["title"],
+                                "state": issues[n]["state"],
+                                "url": issues[n]["url"],
+                                "comment": comments.get(n, "")} for n in (1, 2)},
+            "pr": {"number": pr["number"], "url": pr["url"]},
+            "ci": ci,
+            "board_18": "chưa sync trong workflow này (không có quyền Projects); "
+                        "nợ sync qua trình duyệt",
+        })
+        ci = wait_ci(pr["number"])
         run(["gh", "pr", "merge", str(pr["number"]), "--repo", REPO, "--squash"])
     else:
         ci = {"conclusion": "already-merged"}
@@ -264,7 +288,7 @@ Bookkeeping 20/12/2026 đã gộp: PR {pr_final['url']} (CI `test` xanh trên he
                    for n in (1, 2)},
         "pr": pr_final,
         "ci": ci,
-        "board_18": "chưa sync trong workflow này (PAT không có quyền Projects); nợ sync qua trình duyệt",
+        "board_18": "chưa sync trong workflow này (token workflow không có quyền Projects); nợ sync qua trình duyệt",
     }
     receipt["status"] = "merged"
     write_receipt(receipt)

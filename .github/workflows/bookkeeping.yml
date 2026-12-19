@@ -3,7 +3,8 @@ name: Bookkeeping
 # Syncs phase-issue titles/status into the docs, comments on issues #1/#2,
 # opens the PR and squash-merges it only when CI `test` is green on the
 # exact PR head. Runs only on claude/bookkeeping-* branches. Uses the
-# TU_DONG_HOA_PAT secret (Projects board #18 still needs a browser sync).
+# TU_DONG_HOA_PAT secret when present, otherwise the workflow GITHUB_TOKEN
+# (this repo has no PAT secret; board #18 still needs a browser sync).
 on:
   push:
     branches: ["claude/bookkeeping-*"]
@@ -11,6 +12,9 @@ on:
 
 permissions:
   contents: write
+  issues: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: bookkeeping-${{ github.ref }}
@@ -28,7 +32,7 @@ jobs:
           python-version: "3.12"
       - name: Bookkeeping issue #1/#2, PR, CI gate, merge
         env:
-          GH_TOKEN: ${{ secrets.TU_DONG_HOA_PAT }}
+          GH_TOKEN: ${{ secrets.TU_DONG_HOA_PAT || github.token }}
           FALLBACK_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: python scripts/bookkeeping.py
