@@ -1,10 +1,10 @@
 # Danh mục issue — muse-auto-approve
 
-Theo mẫu LMS issue-catalog, rút gọn. Cập nhật: 18/12/2026 (giờ VN). Board: https://github.com/users/thang1834/projects/18
+Theo mẫu LMS issue-catalog, rút gọn. Cập nhật: 20/12/2026 (giờ VN). Board: https://github.com/users/thang1834/projects/18
 
 | Issue | Giai đoạn | Trạng thái |
 |---|---|---|
-| Đóng gói, kiểm thử và phát hành | GĐ2 | Mở |
-| Theo dõi giao diện Muse và bảo trì | GĐ3 | Mở |
+| [#1 Đóng gói, kiểm thử và phát hành](https://github.com/thang1834/muse-auto-approve/issues/1) | GĐ2 | Mở |
+| [#2 Theo dõi giao diện Muse và bảo trì](https://github.com/thang1834/muse-auto-approve/issues/2) | GĐ3 | Mở |
 
-GĐ0–GĐ1 đã xong, không mở issue. Tổng issue mở: 2. Số issue thật xem ở tab Issues của repo; khi đóng/mở issue cập nhật bảng này và board.
+Tiêu đề trong bảng này đồng bộ theo tiêu đề issue thật (workflow bookkeeping tự đối chiếu khi chạy). GĐ0–GĐ1 đã xong, không mở issue. Tổng issue giai đoạn đang mở: 2. Chưa có issue bug riêng vì chưa ghi nhận lỗi riêng ngoài phạm vi #1/#2; lỗi phát sinh thì tạo issue bug riêng, cập nhật bảng này và board #18. Khi đóng/mở issue cập nhật bảng này và board.
