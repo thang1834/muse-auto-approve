@@ -1,0 +1,8 @@
+{
+  "time_vn": "20/12/2026 00:43",
+  "branch": "claude/bookkeeping-2026-12-20",
+  "status": "error",
+  "error": "TU_DONG_HOA_PAT secret is empty; cannot do bookkeeping via PAT",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/muse-auto-approve/muse-auto-approve/scripts/bookkeeping.py\", line 276, in <module>\n    main()\n  File \"/home/runner/work/muse-auto-approve/muse-auto-approve/scripts/bookkeeping.py\", line 156, in main\n    raise SystemExit(\"TU_DONG_HOA_PAT secret is empty; cannot do bookkeeping via PAT\")\nSystemExit: TU_DONG_HOA_PAT secret is empty; cannot do bookkeeping via PAT\n",
+  "pat_present": false
+}
