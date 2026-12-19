@@ -108,7 +108,7 @@ bash scripts/pack.sh
 
 This writes `dist/muse-auto-approve-<version>.zip` and `dist/muse-auto-approve.zip`, containing only `manifest.json`, `src/`, `ui/`, and `icons/`.
 
-Release history is in [CHANGELOG.md](CHANGELOG.md); open phase issues are listed in [docs/issue-catalog.md](docs/issue-catalog.md) (GĐ2 packaging/testing/release and GĐ3 Muse UI tracking/maintenance).
+Release history is in [CHANGELOG.md](CHANGELOG.md); open phase issues are listed in [docs/issue-catalog.md](docs/issue-catalog.md) (GĐ2 card-state testing and GĐ3 packaging/install docs/UI-change updates).
 
 ## License
 

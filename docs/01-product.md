@@ -14,8 +14,8 @@ Người dùng Muse muốn giảm thao tác phê duyệt lặp lại nhưng vẫ
 
 - GĐ0: khung extension MV3 (đã xong).
 - GĐ1: quy tắc auto-approve và giao diện cài đặt (đã xong).
-- GĐ2: [GĐ2] Kiểm thử trên các trạng thái thẻ, tránh nhấn nhầm và ghi nhật ký (issue #1, đang mở — còn kiểm chứng thủ công trên muse.ai thật và Cốc Cốc).
-- GĐ3: [GĐ3] Đóng gói, tài liệu cài đặt và cập nhật khi giao diện muse.ai thay đổi (issue #2, đang mở — theo dõi dài hạn).
+- GĐ2: Kiểm thử trên các trạng thái thẻ, tránh nhấn nhầm và ghi nhật ký (issue #1, đang mở — 23 test tự động xanh, còn kiểm chứng thủ công trên muse.ai thật).
+- GĐ3: Đóng gói, tài liệu cài đặt và cập nhật khi giao diện muse.ai thay đổi (issue #2, đang mở — đóng gói/phát hành v1.0.1 đã có, còn cài thử Cốc Cốc và theo dõi giao diện).
 
 ## Ngoài phạm vi
 

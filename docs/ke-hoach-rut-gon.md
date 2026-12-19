@@ -14,8 +14,8 @@ Tự động phê duyệt thẻ Allow trên muse.ai, với bản tiếng Việt 
 
 - [x] GĐ0 — Chuẩn hoá phạm vi, bản dịch tiếng Việt và quy tắc an toàn khi tự phê duyệt.
 - [x] GĐ1 — MVP extension nhận diện và nhấn Allow đúng thẻ phê duyệt.
-- [ ] GĐ2 — [GĐ2] Kiểm thử trên các trạng thái thẻ, tránh nhấn nhầm và ghi nhật ký (issue #1). Đóng gói/phát hành v1.0.1 đã xong; còn kiểm chứng thủ công trên muse.ai thật (chữ thẻ tiếng Việt) và cài thử trên Cốc Cốc.
-- [ ] GĐ3 — [GĐ3] Đóng gói, tài liệu cài đặt và cập nhật khi giao diện muse.ai thay đổi (issue #2). Việc theo dõi dài hạn khi giao diện muse.ai thay đổi.
+- [ ] GĐ2 — Kiểm thử trên các trạng thái thẻ, tránh nhấn nhầm và ghi nhật ký (issue #1). 23 test tự động xanh; còn kiểm chứng thủ công trên muse.ai thật (chữ thẻ tiếng Việt).
+- [ ] GĐ3 — Đóng gói, tài liệu cài đặt và cập nhật khi giao diện muse.ai thay đổi (issue #2). Đóng gói/phát hành v1.0.1 và tài liệu cài đặt đã có; còn cài thử trên Cốc Cốc và cập nhật khi giao diện thay đổi.
 
 ## Cách theo dõi
 

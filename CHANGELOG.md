@@ -5,7 +5,8 @@ Theo mẫu LMS, rút gọn. Ngày giờ theo giờ VN (Asia/Saigon).
 ## Chưa phát hành
 
 - Bù bookkeeping 20/12/2026: bổ sung mục 1.0.0/1.0.1 còn thiếu, đồng bộ tiêu đề GĐ2/GĐ3 giữa issue-catalog, ke-hoach-rut-gon, 01-product và 06-planning theo tiêu đề issue thật #1/#2, sửa chữ "fork" thành clean-room, cập nhật trạng thái thật vào issue #1/#2. Board #18 sync riêng qua trình duyệt (ghi nợ nếu chưa sync được).
-- GĐ2 (issue #1): đóng gói, kiểm thử và phát hành — phần đóng gói/phát hành đã có (scripts/pack.sh, install.sh/install.ps1, Release v1.0.1), còn chờ kiểm chứng thủ công trên muse.ai thật (chữ thẻ tiếng Việt) và cài thử trên Cốc Cốc trước khi đóng issue.
+- GĐ2 (issue #1, kiểm thử trên các trạng thái thẻ, tránh nhấn nhầm và ghi nhật ký): 23 test tự động xanh, còn chờ kiểm chứng thủ công trên muse.ai thật (chữ thẻ tiếng Việt) trước khi đóng issue.
+- GĐ3 (issue #2, đóng gói, tài liệu cài đặt và cập nhật khi giao diện muse.ai thay đổi): phần đóng gói/phát hành đã có (scripts/pack.sh, install.sh/install.ps1, Release v1.0.1), còn cài thử trên Cốc Cốc và theo dõi thay đổi giao diện trước khi đóng issue.
 - Thêm test đóng gói (tests/package.test.js): manifest chỉ quyền storage và chỉ chạy muse.ai, mọi file tham chiếu tồn tại, version README khớp manifest, từ điển Anh/Việt đủ khóa như nhau. Tổng 23 test xanh.
 
 ## 18/12/2026

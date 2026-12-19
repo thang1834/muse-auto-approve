@@ -37,7 +37,8 @@ def run(cmd, check=True):
         print(r.stdout.strip()[:2000])
     if check and r.returncode != 0:
         print(r.stderr.strip()[:2000], file=sys.stderr)
-        raise SystemExit(f"command failed: {cmd[0]} {cmd[1] if len(cmd) > 1 else ''}")
+        raise SystemExit(f"command failed: {' '.join(cmd[:4])}: "
+                         f"{(r.stderr or r.stdout).strip()[:500]}")
     return r
 
 
@@ -82,7 +83,7 @@ def sync_docs(issues):
         return text
 
     def bare(title):  # drop a leading "GĐ2 — " style prefix, docs add their own
-        return re.sub(r"^GĐ[23]\s*[—:\-]\s*", "", title)
+        return re.sub(r"^\[?GĐ[23]\]?\s*[—:\-]?\s*", "", title)
 
     def ke_hoach(text):
         text = re.sub(r"^(- \[.\] GĐ2 — ).*?(\(issue #1\).*)$",
@@ -151,7 +152,7 @@ def comment_once(iss, marker, body):
     return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
 
 
-def wait_ci(pr_number):
+def wait_ci(pr_number=None):
     """Dispatch CI on the branch and wait for `test` success on the PR head.
 
     A PR opened with GITHUB_TOKEN does not trigger pull_request workflows,
@@ -162,9 +163,12 @@ def wait_ci(pr_number):
         check=False)
     deadline = time.time() + 900
     while time.time() < deadline:
-        pr_now = gh_json(["pr", "view", str(pr_number), "--repo", REPO,
-                          "--json", "number,state,url,headRefOid"])
-        head = pr_now["headRefOid"]
+        if pr_number:
+            pr_now = gh_json(["pr", "view", str(pr_number), "--repo", REPO,
+                              "--json", "number,state,url,headRefOid"])
+            head = pr_now["headRefOid"]
+        else:
+            head = gh_json(["api", f"repos/{REPO}/branches/{BRANCH}"])["commit"]["sha"]
         data = gh_json(["api", f"repos/{REPO}/commits/{head}/check-runs?per_page=100"])
         tests = [c for c in data.get("check_runs", []) if c["name"] == "test"]
         if tests:
@@ -197,6 +201,7 @@ def main():
     if changed:
         git_push("docs: đồng bộ tiêu đề issue #1/#2 vào catalog [bookkeeping-sync]", changed)
 
+    pr, pr_error = None, ""
     prs = gh_json(["pr", "list", "--repo", REPO, "--head", BRANCH, "--state", "all",
                    "--json", "number,state,url,headRefOid"])
     if prs:
@@ -217,37 +222,63 @@ def main():
         )
         with open("/tmp/pr-body.md", "w", encoding="utf-8") as f:
             f.write(body)
-        r = run(["gh", "pr", "create", "--repo", REPO, "--base", "main", "--head", BRANCH,
-                 "--title", "docs: bù bookkeeping CHANGELOG/catalog GĐ2-GĐ3 (20/12/2026)",
-                 "--body-file", "/tmp/pr-body.md"])
-        url = r.stdout.strip().splitlines()[-1]
-        pr = gh_json(["pr", "view", url, "--repo", REPO,
-                      "--json", "number,state,url,headRefOid"])
-    print(f"PR #{pr['number']} {pr['state']} {pr['url']}")
+        try:
+            r = run(["gh", "pr", "create", "--repo", REPO, "--base", "main",
+                     "--head", BRANCH,
+                     "--title", "docs: bù bookkeeping CHANGELOG/catalog GĐ2-GĐ3 (20/12/2026)",
+                     "--body-file", "/tmp/pr-body.md"])
+            url = r.stdout.strip().splitlines()[-1]
+            pr = gh_json(["pr", "view", url, "--repo", REPO,
+                          "--json", "number,state,url,headRefOid"])
+        except SystemExit as exc:
+            pr, pr_error = None, str(exc)
+            print(f"tạo PR bị chặn: {pr_error}", file=sys.stderr)
+    if pr:
+        print(f"PR #{pr['number']} {pr['state']} {pr['url']}")
+    pr_ref = pr["url"] if pr else (
+        f"branch https://github.com/{REPO}/tree/{BRANCH} "
+        f"(workflow tạo PR bị chặn: {pr_error}; cần tạo PR qua trình duyệt/connector, "
+        "chỉ gộp khi CI xanh)")
 
     comments = {}
-    if pr["state"] != "MERGED":
+    if not pr or pr["state"] != "MERGED":
         i1, i2 = issues[1], issues[2]
         comments[1] = comment_once(i1, MARKER, f"""{MARKER}
 ## Cập nhật trạng thái thật — {now_vn()} (giờ VN)
 
 - Issue này: **#{i1['number']} {i1['title']}** — trạng thái **{i1['state']}**, giữ mở, chưa đóng.
-- Đã xong: đóng gói `scripts/pack.sh`, script cài `install.sh`/`install.ps1`, Release **v1.0.1** (Latest, kèm zip), CI chạy `node --test tests/*.test.js` — 23/23 test xanh khi kiểm tra 20/12/2026 (gồm test đóng gói manifest/quyền storage/i18n Anh-Việt).
-- Còn lại trước khi đóng: kiểm chứng thủ công trên muse.ai thật (chữ thẻ phê duyệt tiếng Việt chưa đối chiếu live) và cài thử trên Cốc Cốc của Walter.
-- Bookkeeping: CHANGELOG đã bổ sung 1.0.0/1.0.1, catalog GĐ2/GĐ3 đồng bộ theo tiêu đề issue thật qua PR {pr['url']} (chỉ gộp khi CI xanh). Board #18 sync qua trình duyệt, ghi nợ nếu chưa sync được.
+- Đã xong phần tự động: CI chạy `node --test tests/*.test.js` — 23/23 test xanh khi kiểm tra 20/12/2026, gồm quy tắc tránh nhấn nhầm (chỉ-lần-này chỉ bấm nút một lần, nhãn dự phòng không chọn nút từ chối, thẻ mua hàng không tự duyệt, không chắc chắn thì để nguyên) và test đóng gói manifest/quyền storage/i18n Anh-Việt; nhật ký hoạt động giữ 200 thẻ gần nhất.
+- Còn lại trước khi đóng: kiểm chứng thủ công trên muse.ai thật, đặc biệt chữ thẻ phê duyệt tiếng Việt chưa đối chiếu live.
+- Bookkeeping: CHANGELOG đã bổ sung 1.0.0/1.0.1, catalog GĐ2/GĐ3 đồng bộ theo tiêu đề issue thật qua {pr_ref}. Board #18 sync qua trình duyệt, ghi nợ nếu chưa sync được.
 """)
         comments[2] = comment_once(i2, MARKER, f"""{MARKER}
 ## Cập nhật trạng thái thật — {now_vn()} (giờ VN)
 
 - Issue này: **#{i2['number']} {i2['title']}** — trạng thái **{i2['state']}**, giữ mở, chưa đóng.
-- Đây là việc theo dõi dài hạn: khi giao diện thẻ phê duyệt của muse.ai thay đổi thì cập nhật bộ nhận diện và test. Hiện chưa ghi nhận thay đổi giao diện nào làm hỏng nhận diện; nguyên tắc fail-closed (không chắc chắn thì không bấm) vẫn giữ.
-- Chưa kiểm chứng live: chữ thẻ tiếng Việt trên muse.ai thật và bản cài trên Cốc Cốc (phần còn lại nằm ở #1).
-- Bookkeeping: catalog GĐ2/GĐ3 đồng bộ theo tiêu đề issue thật qua PR {pr['url']} (chỉ gộp khi CI xanh). Board #18 sync qua trình duyệt, ghi nợ nếu chưa sync được.
+- Đã xong: đóng gói `scripts/pack.sh`, script cài `install.sh`/`install.ps1` kèm tài liệu cài đặt trong README/README.vi, Release **v1.0.1** (Latest, kèm muse-auto-approve.zip), manifest 1.0.1 khớp README.
+- Còn lại trước khi đóng: cài thử trên Cốc Cốc của Walter; khi giao diện muse.ai thay đổi thì cập nhật bộ nhận diện và test (hiện chưa ghi nhận thay đổi nào làm hỏng nhận diện, nguyên tắc fail-closed vẫn giữ).
+- Bookkeeping: catalog GĐ2/GĐ3 đồng bộ theo tiêu đề issue thật qua {pr_ref}. Board #18 sync qua trình duyệt, ghi nợ nếu chưa sync được.
 """)
 
-        # CI gate on the exact PR head, then a ci-green receipt commit,
+        # CI gate on the exact head, then a ci-green receipt commit,
         # then CI again on that receipt head before merging.
-        ci = wait_ci(pr["number"])
+        ci = wait_ci(pr["number"] if pr else None)
+        if not pr:
+            write_receipt({
+                "time_vn": now_vn(), "branch": BRANCH,
+                "status": "ci-green-pr-blocked", "pr_error": pr_error,
+                "issues": {str(n): {"title": issues[n]["title"],
+                                    "state": issues[n]["state"],
+                                    "url": issues[n]["url"],
+                                    "comment": comments.get(n, "")} for n in (1, 2)},
+                "ci": ci,
+                "next": "tạo PR từ branch này qua trình duyệt/connector, "
+                        "chờ CI xanh trên head rồi squash merge (không xoá branch); "
+                        "sync board #18 qua trình duyệt",
+            })
+            # Receipt is final; do not let the error handler overwrite it.
+            open("/tmp/receipt-final", "w").close()
+            raise SystemExit(f"CI xanh nhưng tạo PR bị chặn: {pr_error}")
         write_receipt({
             "time_vn": now_vn(), "branch": BRANCH, "status": "ci-green",
             "issues": {str(n): {"title": issues[n]["title"],
@@ -305,7 +336,8 @@ if __name__ == "__main__":
                "pat_present": bool(TOKEN)}
         print(json.dumps(err, ensure_ascii=False, indent=2), file=sys.stderr)
         try:
-            write_receipt(err)
+            if not os.path.exists("/tmp/receipt-final"):
+                write_receipt(err)
         except BaseException as receipt_exc:
             print(f"không ghi được receipt lỗi: {receipt_exc}", file=sys.stderr)
         raise

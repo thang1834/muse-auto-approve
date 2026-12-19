@@ -108,7 +108,7 @@ bash scripts/pack.sh
 
 Lệnh này ghi `dist/muse-auto-approve-<version>.zip` và `dist/muse-auto-approve.zip`, chỉ chứa `manifest.json`, `src/`, `ui/` và `icons/`.
 
-Lịch sử phát hành ở [CHANGELOG.md](CHANGELOG.md); issue giai đoạn đang mở liệt kê ở [docs/issue-catalog.md](docs/issue-catalog.md) (GĐ2 đóng gói/kiểm thử/phát hành và GĐ3 theo dõi giao diện Muse/bảo trì).
+Lịch sử phát hành ở [CHANGELOG.md](CHANGELOG.md); issue giai đoạn đang mở liệt kê ở [docs/issue-catalog.md](docs/issue-catalog.md) (GĐ2 kiểm thử trạng thái thẻ và GĐ3 đóng gói/tài liệu cài đặt/cập nhật khi giao diện đổi).
 
 ## Giấy phép
 
