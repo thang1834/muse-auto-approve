@@ -1,8 +1,27 @@
 {
-  "time_vn": "20/12/2026 00:44",
+  "time_vn": "20/12/2026 00:49",
   "branch": "claude/bookkeeping-2026-12-20",
-  "status": "error",
-  "error": "command failed: gh pr",
-  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/muse-auto-approve/muse-auto-approve/scripts/bookkeeping.py\", line 300, in <module>\n    main()\n  File \"/home/runner/work/muse-auto-approve/muse-auto-approve/scripts/bookkeeping.py\", line 220, in main\n    r = run([\"gh\", \"pr\", \"create\", \"--repo\", REPO, \"--base\", \"main\", \"--head\", BRANCH,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/muse-auto-approve/muse-auto-approve/scripts/bookkeeping.py\", line 40, in run\n    raise SystemExit(f\"command failed: {cmd[0]} {cmd[1] if len(cmd) > 1 else ''}\")\nSystemExit: command failed: gh pr\n",
-  "pat_present": true
+  "status": "ci-green-pr-blocked",
+  "pr_error": "command failed: gh pr create --repo: pull request create failed: GraphQL: GitHub Actions is not permitted to create or approve pull requests (createPullRequest)",
+  "issues": {
+    "1": {
+      "title": "[GĐ2] Kiểm thử trên các trạng thái thẻ, tránh nhấn nhầm và ghi nhật ký",
+      "state": "OPEN",
+      "url": "https://github.com/thang1834/muse-auto-approve/issues/1",
+      "comment": "https://github.com/thang1834/muse-auto-approve/issues/1#issuecomment-7871798618"
+    },
+    "2": {
+      "title": "[GĐ3] Đóng gói, tài liệu cài đặt và cập nhật khi giao diện muse.ai thay đổi",
+      "state": "OPEN",
+      "url": "https://github.com/thang1834/muse-auto-approve/issues/2",
+      "comment": "https://github.com/thang1834/muse-auto-approve/issues/2#issuecomment-7871798747"
+    }
+  },
+  "ci": {
+    "head": "b9471bd0d3305abee271f699bfeecad0a5511bfc",
+    "name": "test",
+    "conclusion": "success",
+    "url": "https://github.com/thang1834/muse-auto-approve/actions/runs/50519446605/job/155881277036"
+  },
+  "next": "tạo PR từ branch này qua trình duyệt/connector, chờ CI xanh trên head rồi squash merge (không xoá branch); sync board #18 qua trình duyệt"
 }
