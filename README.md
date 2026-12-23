@@ -110,4 +110,4 @@ This writes `dist/muse-auto-approve-<version>.zip` and `dist/muse-auto-approve.z
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MITNC-1.0 (source-available, not OSI-approved; earlier releases keep old license). See [LICENSE](LICENSE).
